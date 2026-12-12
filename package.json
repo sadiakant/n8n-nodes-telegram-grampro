@@ -50,6 +50,7 @@
 		"url": "https://github.com/sadiakant/n8n-nodes-telegram-grampro/issues"
 	},
 	"dependencies": {
+		"big-integer": "^1.6.52",
 		"teleproto": "^1.224.1"
 	},
 	"devDependencies": {
