@@ -391,7 +391,28 @@ function createMediaPayloadEntry(message: Api.Message): MediaPayloadEntry | null
 	};
 }
 
+/**
+ * Telegram delivers some events ("channel photo changed", "pinned message", "user joined")
+ * as MessageService objects. Such objects can carry a photo/media field, but those describe
+ * the event, not downloadable content: teleproto refuses with
+ * "Cannot download media of type MessageService", while the payload used to claim
+ * messageType: 'photo' and hasMedia: true, so Download Media silently returned no binary.
+ */
+function isServiceMessage(message: Api.Message): boolean {
+	const candidate = message as unknown as { className?: string; _?: string; action?: unknown };
+	return (
+		candidate.className === 'MessageService' ||
+		candidate._ === 'MessageService' ||
+		candidate.action !== undefined
+	);
+}
+
 export function detectMessageType(message: Api.Message): TelegramTriggerPayload['messageType'] {
+	if (isServiceMessage(message)) {
+		// Service messages never carry downloadable media; keep their text classification.
+		return (message.message ?? '').trim() ? 'text' : 'other';
+	}
+
 	if (message.photo) {
 		return 'photo';
 	}
