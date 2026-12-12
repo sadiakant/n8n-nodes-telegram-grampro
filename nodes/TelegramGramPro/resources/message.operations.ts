@@ -1810,6 +1810,10 @@ async function getHistory(
 		messages = Array.isArray(result) ? result : [];
 	} else {
 		const maxMessages = this.getNodeParameter('maxMessages', i, 500) as number;
+		// 'hours' and 'range' iterate with maxMessages, but the function used to slice the
+		// final result with the default requestedLimit of 50 (see the slice at the end), so
+		// every range query silently returned at most 50 messages. 0 means "no limit".
+		requestedLimit = maxMessages > 0 ? maxMessages : Number.MAX_SAFE_INTEGER;
 		const iterOptions: Record<string, unknown> = {};
 		if (maxMessages > 0) iterOptions.limit = maxMessages;
 		if (replyToMsgId) iterOptions.replyTo = replyToMsgId;
